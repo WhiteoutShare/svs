@@ -1,0 +1,2589 @@
+<!DOCTYPE html>
+<!-- saved from url=(0045)http://127.0.0.1:8000/kingdom_comparison.html -->
+<html lang="ja"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>王国ランキング比較</title>
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #f3f5f8;
+        color: #263238;
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP",
+          sans-serif;
+      }
+
+      .container {
+        max-width: 1500px;
+        margin: 0 auto;
+      }
+
+      h1 {
+        margin: 0 0 24px;
+        font-size: 26px;
+      }
+
+      h2 {
+        margin: 0 0 16px;
+        font-size: 20px;
+      }
+
+      .settings {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        gap: 16px;
+        padding: 20px;
+        margin-bottom: 24px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px #0000000a;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field label {
+        font-size: 13px;
+        color: #607080;
+        font-weight: 600;
+      }
+
+      input {
+        width: 150px;
+        padding: 10px 12px;
+        border: 1px solid #ccd4dd;
+        border-radius: 7px;
+        font-size: 16px;
+      }
+
+      button {
+        padding: 11px 24px;
+        border: none;
+        border-radius: 7px;
+        background: #2563eb;
+        color: white;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      button:hover {
+        background: #1d4ed8;
+      }
+
+      button:disabled {
+        background: #94a3b8;
+        cursor: wait;
+      }
+
+      #status {
+        width: 100%;
+        min-height: 20px;
+        color: #64748b;
+        font-size: 13px;
+      }
+
+      .ranking-section {
+        margin-bottom: 28px;
+        padding: 20px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px #0000000a;
+      }
+
+      .section-description {
+        margin: -8px 0 16px;
+        color: #718096;
+        font-size: 13px;
+      }
+
+      .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        text-align: center;
+      }
+
+      th,
+      td {
+        padding: 11px 10px;
+        border-bottom: 1px solid #e8edf2;
+      }
+
+      thead th {
+        background: #f1f5f9;
+        color: #475569;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      tbody tr:hover {
+        background: #f8fafc;
+      }
+
+      .rank {
+        color: #64748b;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .name {
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .score {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .kingdom-a {
+        color: #2563eb;
+      }
+
+      .kingdom-b {
+        color: #dc2626;
+      }
+
+      .versus {
+        color: #94a3b8;
+        width: 30px;
+        min-width: 30px;
+      }
+
+      .separator {
+        width: 24px;
+        min-width: 24px;
+        padding: 0;
+        background: #fff;
+        border-bottom: 1px solid #e8edf2;
+      }
+
+      thead .separator {
+        background: #fff;
+      }
+
+      .alliance-info {
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .alliance-abbr {
+        color: #64748b;
+        font-weight: 500;
+      }
+
+      .empty {
+        padding: 24px;
+        color: #94a3b8;
+        text-align: center;
+      }
+
+      .loading {
+        opacity: 0.6;
+        pointer-events: none;
+      }
+
+      /* 個人ランキング */
+      .player-table {
+        min-width: 850px;
+      }
+
+      /* 地心探検ランキング */
+      .cave-table {
+        min-width: 1050px;
+      }
+
+      /* 同盟総力ランキング */
+      .alliance-table {
+        min-width: 1100px;
+      }
+
+      @media (max-width: 700px) {
+        body {
+          padding: 12px;
+        }
+
+        h1 {
+          font-size: 21px;
+        }
+
+        .ranking-section {
+          padding: 14px;
+        }
+
+        .settings {
+          gap: 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="" data-new-gr-c-s-check-loaded="14.1352.0" data-gr-ext-installed="">
+    <div class="container">
+      <h1>🏆 王国ランキング比較</h1>
+
+      <!-- 設定 -->
+      <div class="settings">
+        <div class="field">
+          <label for="kingdomA">王国 A</label>
+          <input id="kingdomA" type="number" value="4471" min="1">
+        </div>
+
+        <div class="field">
+          <label for="kingdomB">王国 B</label>
+          <input id="kingdomB" type="number" value="4472" min="1">
+        </div>
+
+        <div class="field">
+          <label for="rankCount">個人・地心探検 表示件数</label>
+          <input id="rankCount" type="number" value="15" min="1" max="100">
+        </div>
+
+        <button id="compareButton" onclick="compareKingdoms()">比較する</button>
+
+        <div id="status">取得完了：王国 4471 vs 王国 4484</div>
+      </div>
+
+      <!-- 同盟総力ランキング -->
+      <section class="ranking-section">
+        <h2>⚔️ 同盟総力ランキング TOP 10</h2>
+
+        <p class="section-description">
+          各王国の同盟総力ランキングを順位順に比較します。
+        </p>
+
+        <div class="table-wrapper">
+          <table class="alliance-table">
+            <thead>
+              <tr>
+                <th colspan="3" class="kingdom-a" id="allianceHeaderA">王国 4471</th>
+
+                <th colspan="1" class="separator"></th>
+
+                <th colspan="3" class="kingdom-b" id="allianceHeaderB">王国 4484</th>
+              </tr>
+
+              <tr>
+                <th>順位</th>
+                <th>同盟略称 同盟名</th>
+                <th>総力</th>
+                <th class="separator"></th>
+
+                <th>総力</th>
+                <th>同盟略称　同盟名</th>
+                <th>順位</th>
+              </tr>
+            </thead>
+
+            <tbody id="allianceTable">
+    <tr>
+
+      <td class="rank kingdom-a">
+        1
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        Famsisファムシス
+      </td>
+
+      <td class="score kingdom-a">
+        8,658,356,016
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        9,364,292,381
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        ꧁༒Empire༒꧂
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-a">
+        1
+      </td>
+
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        2
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          HaO
+        </span>
+        覇王
+      </td>
+
+      <td class="score kingdom-a">
+        7,032,930,127
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        9,318,288,995
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        대한민국
+        <span class="alliance-abbr">
+          KOR
+        </span>
+      </td>
+
+      <td class="rank kingdom-a">
+        2
+      </td>
+
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        3
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          TKG
+        </span>
+        とっても輝く白いごはん
+      </td>
+
+      <td class="score kingdom-a">
+        6,338,154,071
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        7,752,377,396
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        King
+        <span class="alliance-abbr">
+          MAX
+        </span>
+      </td>
+
+      <td class="rank kingdom-a">
+        3
+      </td>
+
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        4
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          ymn
+        </span>
+        ゆったりまったりの〜んびり〜
+      </td>
+
+      <td class="score kingdom-a">
+        6,145,721,132
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        7,081,570,306
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        LegendsofShadow
+        <span class="alliance-abbr">
+          LGS
+        </span>
+      </td>
+
+      <td class="rank kingdom-a">
+        4
+      </td>
+
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        5
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          YTR
+        </span>
+        ゆったりがやってやるになった同盟
+      </td>
+
+      <td class="score kingdom-a">
+        5,587,369,756
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        4,695,118,403
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        AKATSUKI
+        <span class="alliance-abbr">
+          AKT
+        </span>
+      </td>
+
+      <td class="rank kingdom-a">
+        5
+      </td>
+
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        6
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          BBR
+        </span>
+        BIGBEAR
+      </td>
+
+      <td class="score kingdom-a">
+        5,254,656,779
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        2,838,868,258
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        THERESISTANCE
+        <span class="alliance-abbr">
+          RES
+        </span>
+      </td>
+
+      <td class="rank kingdom-a">
+        6
+      </td>
+
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        7
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          STR
+        </span>
+        きらきら星
+      </td>
+
+      <td class="score kingdom-a">
+        4,716,535,787
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        2,590,977,786
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        MaxAcademy
+        <span class="alliance-abbr">
+          max
+        </span>
+      </td>
+
+      <td class="rank kingdom-a">
+        7
+      </td>
+
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        8
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          MMM
+        </span>
+        MOFUMOFU
+      </td>
+
+      <td class="score kingdom-a">
+        3,158,910,657
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        1,448,622,173
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        BoneEaterClan
+        <span class="alliance-abbr">
+          BEC
+        </span>
+      </td>
+
+      <td class="rank kingdom-a">
+        8
+      </td>
+
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        9
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          OJI
+        </span>
+        ゆるっとおじさん化計画
+      </td>
+
+      <td class="score kingdom-a">
+        3,128,346,663
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        881,200,273
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        MRAG
+        <span class="alliance-abbr">
+          ECH
+        </span>
+      </td>
+
+      <td class="rank kingdom-a">
+        9
+      </td>
+
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        10
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          YUR
+        </span>
+        ゆる同盟
+      </td>
+
+      <td class="score kingdom-a">
+        1,569,331,425
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        824,139,534
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        academy
+        <span class="alliance-abbr">
+          Ice
+        </span>
+      </td>
+
+      <td class="rank kingdom-a">
+        10
+      </td>
+
+
+    </tr>
+  </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 個人総力ランキング -->
+      <section class="ranking-section">
+        <h2>👤 個人総力ランキング</h2>
+
+        <p class="section-description">
+          各王国の個人総力ランキングを順位順に比較します。
+        </p>
+
+        <div class="table-wrapper">
+          <table class="player-table">
+            <thead>
+              <tr>
+                <th colspan="3" class="kingdom-a" id="playerHeaderA">王国 4471</th>
+
+                <th class="separator"></th>
+
+                <th colspan="3" class="kingdom-b" id="playerHeaderB">王国 4484</th>
+              </tr>
+
+              <tr>
+                <th>順位</th>
+                <th>同盟　プレイヤー名</th>
+                <th>総力</th>
+
+                <th class="separator"></th>
+
+                <th>総力</th>
+                <th>プレイヤー名　同盟</th>
+                <th>順位</th>
+              </tr>
+            </thead>
+
+            <tbody id="playerTable">
+    <tr>
+
+      <td class="rank kingdom-a">
+        1
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          TKG
+        </span>
+        ケイたん
+      </td>
+
+      <td class="score kingdom-a">
+        316,252,098
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        548,473,753
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        ꒰১시티곰໒꒱
+        <span class="alliance-abbr">
+          KOR
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        1
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        2
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        ももにゃんこʚɞྀི,,
+      </td>
+
+      <td class="score kingdom-a">
+        297,588,348
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        296,412,321
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        JzSmoke
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        2
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        3
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          TKG
+        </span>
+        ふくろう
+      </td>
+
+      <td class="score kingdom-a">
+        264,085,191
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        261,214,693
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        두부Sister
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        3
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        4
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          BBR
+        </span>
+        ひろみんᴴᴵᴿᴼᴹᴵᴺ
+      </td>
+
+      <td class="score kingdom-a">
+        263,716,294
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        254,496,509
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        Sung
+        <span class="alliance-abbr">
+          KOR
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        4
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        5
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        niji˘ᵜ˘&nbsp;ʲᵃᵏᵒᶻ
+      </td>
+
+      <td class="score kingdom-a">
+        261,234,792
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        253,263,787
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        KiKii
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        5
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        6
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        PEKO&nbsp;໒꒱ིྀ&nbsp;ᵕ̈
+      </td>
+
+      <td class="score kingdom-a">
+        232,920,551
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        250,314,042
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        Alan&nbsp;gastek
+        <span class="alliance-abbr">
+          LGS
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        6
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        7
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          YTR
+        </span>
+        ちいかぶ
+      </td>
+
+      <td class="score kingdom-a">
+        228,117,844
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        208,357,970
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        사쿠라&nbsp;SAKURA
+        <span class="alliance-abbr">
+          KOR
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        7
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        8
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        禁断症状発症の巻
+      </td>
+
+      <td class="score kingdom-a">
+        227,838,973
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        204,299,476
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        Kanrai&nbsp;#
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        8
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        9
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          STR
+        </span>
+        HideSan
+      </td>
+
+      <td class="score kingdom-a">
+        225,726,764
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        202,331,360
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        hhbhhejm
+        <span class="alliance-abbr">
+          KOR
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        9
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        10
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          YTR
+        </span>
+        noble
+      </td>
+
+      <td class="score kingdom-a">
+        221,429,838
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        196,832,769
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        도라이
+        <span class="alliance-abbr">
+          KOR
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        10
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        11
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        みゅり
+      </td>
+
+      <td class="score kingdom-a">
+        205,701,923
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        196,417,522
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        Nats10thFarm
+        <span class="alliance-abbr">
+          MAX
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        11
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        12
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          TKG
+        </span>
+        Luminus
+      </td>
+
+      <td class="score kingdom-a">
+        194,724,930
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        182,548,081
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        Majunga
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        12
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        13
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          YTR
+        </span>
+        カミーユ
+      </td>
+
+      <td class="score kingdom-a">
+        190,763,777
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        175,509,774
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        Maltball
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        13
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        14
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        あっさーᵇᵉᵉ&nbsp;III
+      </td>
+
+      <td class="score kingdom-a">
+        186,911,122
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        173,292,540
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        Daniii
+        <span class="alliance-abbr">
+          max
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        14
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        15
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          TKG
+        </span>
+        ꧁&nbsp;༺&nbsp;アルマ&nbsp;༻&nbsp;꧂&nbsp;ᵀᴷᴳ
+      </td>
+
+      <td class="score kingdom-a">
+        186,741,637
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        167,418,596
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        Atriaᵀᵀ
+        <span class="alliance-abbr">
+          KOR
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        15
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        16
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        ぷちにゃんこʚɞྀི,,
+      </td>
+
+      <td class="score kingdom-a">
+        181,678,932
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        166,558,579
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        jin
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        16
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        17
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          HaO
+        </span>
+        リトライ
+      </td>
+
+      <td class="score kingdom-a">
+        180,628,236
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        164,935,846
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        CrazychickenD
+        <span class="alliance-abbr">
+          MAX
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        17
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        18
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          STR
+        </span>
+        旅人Y໒꒱
+      </td>
+
+      <td class="score kingdom-a">
+        179,635,088
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        164,747,135
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        EA_
+        <span class="alliance-abbr">
+          KOR
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        18
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        19
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          HaO
+        </span>
+        カーク
+      </td>
+
+      <td class="score kingdom-a">
+        179,216,420
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        163,090,464
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        판다곰&nbsp;Panda
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        19
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        20
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          YTR
+        </span>
+        にゃみ㌧㌧
+      </td>
+
+      <td class="score kingdom-a">
+        178,649,002
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        161,780,019
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        prBahtiyar
+        <span class="alliance-abbr">
+          LGS
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        20
+      </td>
+
+    </tr>
+  </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 地心探検ランキング -->
+      <section class="ranking-section">
+        <h2>🗺️ 地心探検ランキング</h2>
+
+        <p class="section-description">
+          各王国の地心探検ランキングを順位順に比較します。
+        </p>
+
+        <div class="table-wrapper">
+          <table class="cave-table">
+            <thead>
+              <tr>
+                <th colspan="3" class="kingdom-a" id="caveHeaderA">王国 4471</th>
+
+                <th colspan="1" class="separator"></th>
+
+                <th colspan="3" class="kingdom-b" id="caveHeaderB">王国 4484</th>
+              </tr>
+
+              <tr>
+                <th>順位</th>
+                <th>同盟 プレイヤー名</th>
+                <th>スコア</th>
+                <th class="separator"></th>
+                <th>スコア</th>
+                <th>プレイヤー名 同盟</th>
+                <th>順位</th>
+              </tr>
+            </thead>
+
+            <tbody id="caveTable">
+    <tr>
+
+      <td class="rank kingdom-a">
+        1
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        ももにゃんこʚɞྀི,,
+      </td>
+
+      <td class="score kingdom-a">
+        1,307
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        1,493
+      </td>
+
+      <td class="name kingdom-b">
+        두부Sister
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        1
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        2
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          TKG
+        </span>
+        ケイたん
+      </td>
+
+      <td class="score kingdom-a">
+        1,243
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        1,291
+      </td>
+
+      <td class="name kingdom-b">
+        JzSmoke
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        2
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        3
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        niji˘ᵜ˘&nbsp;ʲᵃᵏᵒᶻ
+      </td>
+
+      <td class="score kingdom-a">
+        1,220
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        1,289
+      </td>
+
+      <td class="name kingdom-b">
+        ꒰১시티곰໒꒱
+        <span class="alliance-abbr">
+          KOR
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        3
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        4
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          YTR
+        </span>
+        ちいかぶ
+      </td>
+
+      <td class="score kingdom-a">
+        1,204
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        1,212
+      </td>
+
+      <td class="name kingdom-b">
+        KiKii
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        4
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        5
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          YTR
+        </span>
+        noble
+      </td>
+
+      <td class="score kingdom-a">
+        1,193
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        1,196
+      </td>
+
+      <td class="name kingdom-b">
+        Sung
+        <span class="alliance-abbr">
+          KOR
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        5
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        6
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          TKG
+        </span>
+        ふくろう
+      </td>
+
+      <td class="score kingdom-a">
+        1,175
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        1,104
+      </td>
+
+      <td class="name kingdom-b">
+        도라이
+        <span class="alliance-abbr">
+          KOR
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        6
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        7
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        PEKO&nbsp;໒꒱ིྀ&nbsp;ᵕ̈
+      </td>
+
+      <td class="score kingdom-a">
+        1,168
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        1,059
+      </td>
+
+      <td class="name kingdom-b">
+        사쿠라&nbsp;SAKURA
+        <span class="alliance-abbr">
+          KOR
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        7
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        8
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          BBR
+        </span>
+        ひろみんᴴᴵᴿᴼᴹᴵᴺ
+      </td>
+
+      <td class="score kingdom-a">
+        1,112
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        1,050
+      </td>
+
+      <td class="name kingdom-b">
+        Nats10thFarm
+        <span class="alliance-abbr">
+          MAX
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        8
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        9
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        みゅり
+      </td>
+
+      <td class="score kingdom-a">
+        1,081
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        1,012
+      </td>
+
+      <td class="name kingdom-b">
+        CrazychickenD
+        <span class="alliance-abbr">
+          MAX
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        9
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        10
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          YTR
+        </span>
+        にゃみ㌧㌧
+      </td>
+
+      <td class="score kingdom-a">
+        1,074
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        996
+      </td>
+
+      <td class="name kingdom-b">
+        MoKii
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        10
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        11
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        禁断症状発症の巻
+      </td>
+
+      <td class="score kingdom-a">
+        1,072
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        996
+      </td>
+
+      <td class="name kingdom-b">
+        Ted
+        <span class="alliance-abbr">
+          MAX
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        11
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        12
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          HaO
+        </span>
+        カーク
+      </td>
+
+      <td class="score kingdom-a">
+        1,058
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        983
+      </td>
+
+      <td class="name kingdom-b">
+        BΞAST&nbsp;ᵕ̈
+        <span class="alliance-abbr">
+          LGS
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        12
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        13
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          YTR
+        </span>
+        カミーユ
+      </td>
+
+      <td class="score kingdom-a">
+        1,048
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        975
+      </td>
+
+      <td class="name kingdom-b">
+        prBahtiyar
+        <span class="alliance-abbr">
+          LGS
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        13
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        14
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          HSB
+        </span>
+        nor1&nbsp;㌧㌧
+      </td>
+
+      <td class="score kingdom-a">
+        994
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        957
+      </td>
+
+      <td class="name kingdom-b">
+        KingSaitama
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        14
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        15
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          HaO
+        </span>
+        ながもんᴴᵃᴼ
+      </td>
+
+      <td class="score kingdom-a">
+        989
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        953
+      </td>
+
+      <td class="name kingdom-b">
+        Alan&nbsp;gastek
+        <span class="alliance-abbr">
+          LGS
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        15
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        16
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          FAS
+        </span>
+        ぷちにゃんこʚɞྀི,,
+      </td>
+
+      <td class="score kingdom-a">
+        985
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        951
+      </td>
+
+      <td class="name kingdom-b">
+        Majunga
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        16
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        17
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          BBR
+        </span>
+        なちゅ
+      </td>
+
+      <td class="score kingdom-a">
+        980
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        941
+      </td>
+
+      <td class="name kingdom-b">
+        Unhinged
+        <span class="alliance-abbr">
+          AKT
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        17
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        18
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          HbF
+        </span>
+        prime
+      </td>
+
+      <td class="score kingdom-a">
+        974
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        925
+      </td>
+
+      <td class="name kingdom-b">
+        Kanrai&nbsp;#
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        18
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        19
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          HSB
+        </span>
+        ぱんつ
+      </td>
+
+      <td class="score kingdom-a">
+        966
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        914
+      </td>
+
+      <td class="name kingdom-b">
+        PUSSinBOOTS
+        <span class="alliance-abbr">
+          ICE
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        19
+      </td>
+
+    </tr>
+  
+    <tr>
+
+      <td class="rank kingdom-a">
+        20
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          BBR
+        </span>
+        しおんᴮᴮᴿ
+      </td>
+
+      <td class="score kingdom-a">
+        955
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        908
+      </td>
+
+      <td class="name kingdom-b">
+        FewWrds
+        <span class="alliance-abbr">
+          LGS
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        20
+      </td>
+
+    </tr>
+  </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      const API_BASE = "/api/kingdoms/";
+
+      // WhiteoutStats ランキング type
+      const BOARD_TYPES = {
+        alliance: 1,
+        player: 3,
+        cave: 20,
+      };
+
+      // 数値をカンマ区切りで表示
+      function formatNumber(value) {
+        if (value === null || value === undefined || value === "") {
+          return "-";
+        }
+
+        const number = Number(value);
+
+        if (!Number.isFinite(number)) {
+          return String(value);
+        }
+
+        return number.toLocaleString("ja-JP");
+      }
+
+      // HTMLエスケープ
+      function escapeHtml(value) {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      // APIから王国データを取得
+      async function fetchKingdom(kingdomId) {
+        const url = `${API_BASE}${encodeURIComponent(kingdomId)}/ingame-ranks`;
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error(
+            `王国 ${kingdomId} の取得に失敗しました: HTTP ${response.status}`,
+          );
+        }
+
+        return await response.json();
+      }
+
+      // 指定されたランキングデータを取得
+      function getRows(data, type) {
+        const boards = data?.boards;
+
+        if (!boards) {
+          console.warn("boards が見つかりません:", data);
+          return [];
+        }
+
+        const board = boards[String(type)];
+
+        if (!board || !Array.isArray(board.rows)) {
+          console.warn(`ランキング type=${type} が見つかりません:`, data);
+          return [];
+        }
+
+        return board.rows;
+      }
+
+      // 共通データ取得
+      function getRankingData(row) {
+        return {
+          name: row?.nick_name || row?.name || "-",
+          alliance: row?.alliance_abbr || row?.abbr || "-",
+          rank: row?.rank ?? "-",
+          score: row?.score,
+        };
+      }
+
+      // 個人ランキング行
+      function createPlayerRow(a, b) {
+        const A = getRankingData(a || {});
+        const B = getRankingData(b || {});
+
+        return `
+    <tr>
+
+      <td class="rank kingdom-a">
+        ${escapeHtml(A.rank)}
+      </td>
+
+      <td class="alliance-info kingdom-a">
+        <span class="alliance-abbr">
+          ${escapeHtml(A.alliance)}
+        </span>
+        ${escapeHtml(A.name)}
+      </td>
+
+      <td class="score kingdom-a">
+        ${formatNumber(A.score)}
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        ${formatNumber(B.score)}
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        ${escapeHtml(B.name)}
+        <span class="alliance-abbr">
+          ${escapeHtml(B.alliance)}
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        ${escapeHtml(B.rank)}
+      </td>
+
+    </tr>
+  `;
+      }
+
+      // 地心探検ランキング行
+      function createCaveRow(a, b) {
+        const A = getRankingData(a || {});
+        const B = getRankingData(b || {});
+
+        return `
+    <tr>
+
+      <td class="rank kingdom-a">
+        ${escapeHtml(A.rank)}
+
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          ${escapeHtml(A.alliance)}
+        </span>
+        ${escapeHtml(A.name)}
+      </td>
+
+      <td class="score kingdom-a">
+        ${formatNumber(A.score)}
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        ${formatNumber(B.score)}
+      </td>
+
+      <td class="name kingdom-b">
+        ${escapeHtml(B.name)}
+        <span class="alliance-abbr">
+          ${escapeHtml(B.alliance)}
+        </span>
+      </td>
+
+      <td class="rank kingdom-b">
+        ${escapeHtml(B.rank)}
+      </td>
+
+    </tr>
+  `;
+      }
+
+      // 同盟総力ランキング行
+      function createAllianceRow(a, b) {
+        console.log(a);
+        const A = getRankingData(a || {});
+        const B = getRankingData(b || {});
+
+        return `
+    <tr>
+
+      <td class="rank kingdom-a">
+        ${escapeHtml(A.rank)}
+      </td>
+
+      <td class="name kingdom-a">
+        <span class="alliance-abbr">
+          ${escapeHtml(A.alliance)}
+        </span>
+        ${escapeHtml(A.name)}
+      </td>
+
+      <td class="score kingdom-a">
+        ${formatNumber(A.score)}
+      </td>
+
+      <td class="separator"></td>
+
+      <td class="score kingdom-b">
+        ${formatNumber(B.score)}
+      </td>
+
+      <td class="alliance-info kingdom-b">
+        ${escapeHtml(B.name)}
+        <span class="alliance-abbr">
+          ${escapeHtml(B.alliance)}
+        </span>
+      </td>
+
+      <td class="rank kingdom-a">
+        ${escapeHtml(B.rank)}
+      </td>
+
+
+    </tr>
+  `;
+      }
+
+      // ランキング描画
+      function renderRanking(tableId, rowsA, rowsB, type, count) {
+        const table = document.getElementById(tableId);
+
+        const maxRows = Math.min(count, Math.max(rowsA.length, rowsB.length));
+
+        if (maxRows === 0) {
+          const colspan = {
+            alliance: 10,
+            player: 7,
+            cave: 9,
+          }[type];
+
+          table.innerHTML = `
+      <tr>
+        <td colspan="${colspan}" class="empty">
+          ランキングデータがありません。
+        </td>
+      </tr>
+    `;
+
+          return;
+        }
+
+        let html = "";
+
+        for (let i = 0; i < maxRows; i++) {
+          const a = rowsA[i] || null;
+          const b = rowsB[i] || null;
+
+          switch (type) {
+            case "alliance":
+              html += createAllianceRow(a, b);
+              break;
+
+            case "player":
+              html += createPlayerRow(a, b);
+              break;
+
+            case "cave":
+              html += createCaveRow(a, b);
+              break;
+          }
+        }
+
+        table.innerHTML = html;
+      }
+
+      // 王国ランキング比較
+      async function compareKingdoms() {
+        const kingdomA = document.getElementById("kingdomA").value.trim();
+
+        const kingdomB = document.getElementById("kingdomB").value.trim();
+
+        let rankCount = Number(document.getElementById("rankCount").value);
+
+        const status = document.getElementById("status");
+        const button = document.getElementById("compareButton");
+
+        if (!kingdomA || !kingdomB) {
+          status.textContent = "王国番号を入力してください。";
+          return;
+        }
+
+        if (!Number.isInteger(rankCount) || rankCount < 1) {
+          rankCount = 15;
+        }
+
+        rankCount = Math.min(rankCount, 100);
+
+        document.getElementById("rankCount").value = rankCount;
+
+        button.disabled = true;
+        button.textContent = "読み込み中...";
+
+        status.textContent = "ランキングデータを取得しています...";
+
+        document.body.classList.add("loading");
+
+        try {
+          // 2つの王国を同時に取得
+          const [dataA, dataB] = await Promise.all([
+            fetchKingdom(kingdomA),
+            fetchKingdom(kingdomB),
+          ]);
+
+          // 見出し更新
+          document.getElementById("allianceHeaderA").textContent =
+            `王国 ${kingdomA}`;
+
+          document.getElementById("allianceHeaderB").textContent =
+            `王国 ${kingdomB}`;
+
+          document.getElementById("playerHeaderA").textContent =
+            `王国 ${kingdomA}`;
+
+          document.getElementById("playerHeaderB").textContent =
+            `王国 ${kingdomB}`;
+
+          document.getElementById("caveHeaderA").textContent =
+            `王国 ${kingdomA}`;
+
+          document.getElementById("caveHeaderB").textContent =
+            `王国 ${kingdomB}`;
+
+          // 同盟総力 TOP 10
+          const allianceA = getRows(dataA, BOARD_TYPES.alliance);
+          const allianceB = getRows(dataB, BOARD_TYPES.alliance);
+
+          renderRanking("allianceTable", allianceA, allianceB, "alliance", 10);
+
+          // 個人総力
+          const playerA = getRows(dataA, BOARD_TYPES.player);
+          const playerB = getRows(dataB, BOARD_TYPES.player);
+
+          renderRanking("playerTable", playerA, playerB, "player", rankCount);
+
+          // 地心探検
+          const caveA = getRows(dataA, BOARD_TYPES.cave);
+          const caveB = getRows(dataB, BOARD_TYPES.cave);
+
+          renderRanking("caveTable", caveA, caveB, "cave", rankCount);
+
+          status.textContent = `取得完了：王国 ${kingdomA} vs 王国 ${kingdomB}`;
+        } catch (error) {
+          console.error(error);
+          status.textContent = `エラー：${error.message}`;
+        } finally {
+          button.disabled = false;
+          button.textContent = "比較する";
+
+          document.body.classList.remove("loading");
+        }
+      }
+
+      // Enterキーで比較
+      document.querySelectorAll("input").forEach((input) => {
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            compareKingdoms();
+          }
+        });
+      });
+
+      // 初期表示
+      window.addEventListener("DOMContentLoaded", () => {
+        compareKingdoms();
+      });
+    </script>
+  
+
+</body><grammarly-desktop-integration data-grammarly-shadow-root="true" style="visibility: visible !important;"><template shadowrootmode="open"><style>
+      div.grammarly-desktop-integration {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+        -moz-user-select: none;
+        -webkit-user-select: none;
+        -ms-user-select:none;
+        user-select:none;
+      }
+
+      div.grammarly-desktop-integration:before {
+        content: attr(data-content);
+      }
+    </style><div aria-label="grammarly-integration" role="group" tabindex="-1" class="grammarly-desktop-integration" data-content="{&quot;mode&quot;:&quot;full&quot;,&quot;isActive&quot;:true,&quot;isUserDisabled&quot;:false}"></div></template></grammarly-desktop-integration></html>
