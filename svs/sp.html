@@ -436,7 +436,7 @@
   async function fetchKingdom(kingdomId) {
 
     const url =
-      `${API_BASE}${encodeURIComponent(kingdomId)}/ingame-ranks`;
+      `${}${encodeURIComponent(kingdomId)}/ingame-ranks?q=sp`;
 
     const response = await fetch(url);
 
