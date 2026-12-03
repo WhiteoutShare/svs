@@ -424,7 +424,7 @@
 
       // APIから王国データを取得
       async function fetchKingdom(kingdomId) {
-        const url = `${API_BASE}${encodeURIComponent(kingdomId)}/ingame-ranks?q=web`;
+        const url = `${API_BASE}${encodeURIComponent(kingdomId)}/ingame-ranks`;
 
         const response = await fetch(url);
 
