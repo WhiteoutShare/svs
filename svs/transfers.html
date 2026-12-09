@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>4471 王国转移统计</title>
+
+    <style>
+      :root {
+        --bg: #10151e;
+        --panel: #1b2432;
+        --panel2: #242f40;
+        --text: #e8edf5;
+        --muted: #8c9bb0;
+        --green: #54d6a0;
+        --red: #ff7777;
+        --gold: #f4c66a;
+        --blue: #70b7ff;
+        --border: #344256;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        background: var(--bg);
+        color: var(--text);
+        font-family: Arial, "Microsoft YaHei", sans-serif;
+      }
+      .container {
+        max-width: 1400px;
+        margin: auto;
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 24px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 25px;
+        color: var(--gold);
+      }
+      .subtitle {
+        margin-top: 8px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      select,
+      button {
+        background: var(--panel2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        padding: 10px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--gold);
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+      .stat {
+        background: var(--panel);
+        padding: 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+      }
+      .stat-label {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .stat-value {
+        font-size: 26px;
+        font-weight: bold;
+        margin-top: 10px;
+      }
+      .green {
+        color: var(--green);
+      }
+      .red {
+        color: var(--red);
+      }
+      .gold {
+        color: var(--gold);
+      }
+
+      .month-section {
+        margin-bottom: 25px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      .month-header {
+        padding: 18px;
+        background: var(--panel2);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .month-title {
+        font-size: 20px;
+        font-weight: bold;
+        color: var(--gold);
+      }
+      .month-summary {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        font-size: 13px;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .transfer-column {
+        min-width: 0;
+        padding: 16px;
+      }
+      .transfer-column + .transfer-column {
+        border-left: 1px solid var(--border);
+      }
+      .column-title {
+        font-size: 17px;
+        font-weight: bold;
+        margin-bottom: 14px;
+      }
+      .player-list {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+      .player {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: #151d29;
+        border-radius: 9px;
+        border: 1px solid #293547;
+      }
+      .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 9px;
+        object-fit: cover;
+        background: #303b4d;
+        flex-shrink: 0;
+      }
+      .player-info {
+        min-width: 0;
+        flex: 1;
+      }
+      .player-name {
+        font-weight: bold;
+        overflow-wrap: anywhere;
+        margin-bottom: 6px;
+      }
+      .player-meta {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .power {
+        color: var(--gold);
+        font-weight: bold;
+        font-size: 14px;
+        white-space: nowrap;
+      }
+      .kingdom {
+        color: var(--blue);
+      }
+      .empty {
+        text-align: center;
+        color: var(--muted);
+        padding: 30px 10px;
+      }
+      .footer {
+        color: var(--muted);
+        text-align: center;
+        font-size: 12px;
+        padding: 20px;
+      }
+      .loading,
+      .error {
+        text-align: center;
+        padding: 30px;
+      }
+      .error {
+        color: var(--red);
+      }
+
+      @media (max-width: 800px) {
+        body {
+          padding: 10px;
+        }
+        .stats {
+          grid-template-columns: 1fr 1fr;
+        }
+        .columns {
+          grid-template-columns: 1fr;
+        }
+        .transfer-column + .transfer-column {
+          border-left: none;
+          border-top: 1px solid var(--border);
+        }
+        h1 {
+          font-size: 21px;
+        }
+        .power {
+          font-size: 12px;
+        }
+        .avatar {
+          width: 40px;
+          height: 40px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <header>
+        <div>
+          <h1>❄️ 4471 王国转移统计</h1>
+          <div class="subtitle">
+            Whiteout Survival · Monthly Transfer History
+          </div>
+        </div>
+        <div>
+          <select id="monthSelect">
+            <option value="3">最近 3 个月</option>
+            <option value="6">最近 6 个月</option>
+            <option value="12">最近 12 个月</option>
+            <option value="all">全部月份</option>
+          </select>
+          <button onclick="loadData()">🔄 刷新</button>
+        </div>
+      </header>
+
+      <div id="stats" class="stats"></div>
+      <div id="content" class="loading">正在加载转移数据...</div>
+      <div class="footer">Data Source: WhiteoutStats API · Kingdom 4471</div>
+    </div>
+
+    <script>
+      const KINGDOM_ID = 4471;
+      const API = `https://statsapi-2524.onrender.com/api/kingdoms/${KINGDOM_ID}/transfers`;
+
+      let allMonths = [];
+
+      function formatPower(power) {
+        if (!power) return "0";
+        return (power / 1000000).toFixed(2) + "M";
+      }
+
+      function formatNumber(n) {
+        return Number(n || 0).toLocaleString();
+      }
+
+      function formatMonth(id) {
+        const [year, month] = id.split("-");
+        return `${year}年${Number(month)}月`;
+      }
+
+      function getAvatar(url) {
+        if (!url || url.startsWith("/assets/")) {
+          return (
+            "https://whiteoutstats.com" +
+            (url || "/assets/icons/hero_headpic_50000.png")
+          );
+        }
+        return url.replace(/\\:/g, ":");
+      }
+
+      function playerCard(p, direction) {
+        const kingdom = direction === "in" ? p.kid_from : p.kid_to;
+
+        return `
+        <div class="player">
+            <img class="avatar"
+                 src="${getAvatar(p.avatar_url)}"
+                 onerror="this.src='https://whiteoutstats.com/assets/icons/hero_headpic_50000.png'">
+
+            <div class="player-info">
+                <div class="player-name">
+                    ${escapeHtml(p.nick_name || "Unknown")}
+                </div>
+                <div class="player-meta">
+                    <span>${escapeHtml(p.alliance_abbr || "无联盟")}</span>
+                    <span>🔥 Lv.${p.stove_lv || 0}</span>
+                    <span class="kingdom">
+                        ${direction === "in" ? "来自" : "前往"} K${kingdom}
+                    </span>
+                </div>
+            </div>
+
+            <div class="power">
+                ${formatPower(p.power)}
+            </div>
+        </div>
+    `;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        );
+      }
+
+      function renderStats(data) {
+        const inCount = data.reduce((s, d) => s + (d.totals?.in || 0), 0);
+        const outCount = data.reduce((s, d) => s + (d.totals?.out || 0), 0);
+        const inPower = data.reduce((s, d) => s + (d.totals?.power_in || 0), 0);
+        const outPower = data.reduce(
+          (s, d) => s + (d.totals?.power_out || 0),
+          0,
+        );
+
+        document.getElementById("stats").innerHTML = `
+        <div class="stat">
+            <div class="stat-label">累计转入</div>
+            <div class="stat-value green">${formatNumber(inCount)}</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">累计转出</div>
+            <div class="stat-value red">${formatNumber(outCount)}</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">转入总战力</div>
+            <div class="stat-value green">${formatPower(inPower)}</div>
+        </div>
+        <div class="stat">
+            <div class="stat-label">转出总战力</div>
+            <div class="stat-value red">${formatPower(outPower)}</div>
+        </div>
+    `;
+      }
+
+      function renderMonth(data) {
+        const t = data.totals || {};
+
+        return `
+        <section class="month-section">
+            <div class="month-header">
+                <div class="month-title">${formatMonth(data.season.id)}</div>
+                <div class="month-summary">
+                    <span class="green">转入 ${t.in || 0} 人</span>
+                    <span class="red">转出 ${t.out || 0} 人</span>
+                    <span class="${(t.net || 0) >= 0 ? "green" : "red"}">
+                        净流入 ${(t.net || 0) > 0 ? "+" : ""}${t.net || 0}
+                    </span>
+                </div>
+            </div>
+
+            <div class="columns">
+                <div class="transfer-column">
+                    <div class="column-title green">
+                        📥 转入玩家 (${data.in?.length || 0})
+                    </div>
+                    <div class="player-list">
+                        ${
+                          data.in?.length
+                            ? data.in.map((p) => playerCard(p, "in")).join("")
+                            : '<div class="empty">本月无转入玩家</div>'
+                        }
+                    </div>
+                </div>
+
+                <div class="transfer-column">
+                    <div class="column-title red">
+                        📤 转出玩家 (${data.out?.length || 0})
+                    </div>
+                    <div class="player-list">
+                        ${
+                          data.out?.length
+                            ? data.out.map((p) => playerCard(p, "out")).join("")
+                            : '<div class="empty">本月无转出玩家</div>'
+                        }
+                    </div>
+                </div>
+            </div>
+        </section>
+    `;
+      }
+
+      async function loadData() {
+        const content = document.getElementById("content");
+        content.innerHTML = '<div class="loading">正在加载...</div>';
+
+        try {
+          // 先获取当前月份，API 会同时返回可用月份列表
+          const response = await fetch(`${API}?season=${getCurrentMonth()}`);
+          if (!response.ok) throw new Error("API 请求失败");
+
+          const current = await response.json();
+          if (!current.ok) throw new Error("API 返回异常");
+
+          const seasons = current.seasons || [];
+          const selected = document.getElementById("monthSelect").value;
+
+          let months;
+
+          if (selected === "all") {
+            months = seasons;
+          } else {
+            months = seasons.slice(0, Number(selected));
+          }
+
+          // 只显示最近的可用月份
+          allMonths = months;
+
+          const results = await Promise.all(
+            months.map(async (s) => {
+              if (s.id === current.season?.id) return current;
+
+              const r = await fetch(`${API}?season=${s.id}`);
+              if (!r.ok) throw new Error(`${s.id} 请求失败`);
+              return await r.json();
+            }),
+          );
+
+          renderStats(results);
+
+          content.innerHTML = results.map(renderMonth).join("");
+        } catch (e) {
+          content.innerHTML = `
+            <div class="error">
+                加载失败：${escapeHtml(e.message)}
+                <br><br>
+                请确认网络连接及 API 是否可访问。
+            </div>
+        `;
+        }
+      }
+
+      function getCurrentMonth() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      }
+
+      document
+        .getElementById("monthSelect")
+        .addEventListener("change", loadData);
+
+      loadData();
+    </script>
+  </body>
+</html>
