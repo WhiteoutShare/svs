@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="ja">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>4471 王国转移统计</title>
+    <title>4471 王国移転統計</title>
 
     <style>
       :root {
@@ -235,24 +235,24 @@
     <div class="container">
       <header>
         <div>
-          <h1>❄️ 4471 王国转移统计</h1>
+          <h1>❄️ 4471 王国移転統計</h1>
           <div class="subtitle">
             Whiteout Survival · Monthly Transfer History
           </div>
         </div>
         <div>
           <select id="monthSelect">
-            <option value="3">最近 3 个月</option>
-            <option value="6">最近 6 个月</option>
-            <option value="12">最近 12 个月</option>
-            <option value="all">全部月份</option>
+            <option value="3">直近3か月</option>
+            <option value="6">直近6か月</option>
+            <option value="12">直近12か月</option>
+            <option value="all">全期間</option>
           </select>
-          <button onclick="loadData()">🔄 刷新</button>
+          <button onclick="loadData()">🔄 更新</button>
         </div>
       </header>
 
       <div id="stats" class="stats"></div>
-      <div id="content" class="loading">正在加载转移数据...</div>
+      <div id="content" class="loading">移転データを読み込み中...</div>
       <div class="footer">Data Source: WhiteoutStats API · Kingdom 4471</div>
     </div>
 
@@ -300,10 +300,10 @@
                     ${escapeHtml(p.nick_name || "Unknown")}
                 </div>
                 <div class="player-meta">
-                    <span>${escapeHtml(p.alliance_abbr || "无联盟")}</span>
+                    <span>${escapeHtml(p.alliance_abbr || "同盟なし")}</span>
                     <span>🔥 Lv.${p.stove_lv || 0}</span>
                     <span class="kingdom">
-                        ${direction === "in" ? "来自" : "前往"} K${kingdom}
+                        ${direction === "in" ? "出身" : "移転先"} K${kingdom}
                     </span>
                 </div>
             </div>
@@ -340,19 +340,19 @@
 
         document.getElementById("stats").innerHTML = `
         <div class="stat">
-            <div class="stat-label">累计转入</div>
+            <div class="stat-label">累計移転受入</div>
             <div class="stat-value green">${formatNumber(inCount)}</div>
         </div>
         <div class="stat">
-            <div class="stat-label">累计转出</div>
+            <div class="stat-label">累計移転退出</div>
             <div class="stat-value red">${formatNumber(outCount)}</div>
         </div>
         <div class="stat">
-            <div class="stat-label">转入总战力</div>
+            <div class="stat-label">移転受入総戦力</div>
             <div class="stat-value green">${formatPower(inPower)}</div>
         </div>
         <div class="stat">
-            <div class="stat-label">转出总战力</div>
+            <div class="stat-label">移転退出総戦力</div>
             <div class="stat-value red">${formatPower(outPower)}</div>
         </div>
     `;
@@ -366,10 +366,10 @@
             <div class="month-header">
                 <div class="month-title">${formatMonth(data.season.id)}</div>
                 <div class="month-summary">
-                    <span class="green">转入 ${t.in || 0} 人</span>
-                    <span class="red">转出 ${t.out || 0} 人</span>
+                    <span class="green">移転受入 ${t.in || 0} 人</span>
+                    <span class="red">移転退出 ${t.out || 0} 人</span>
                     <span class="${(t.net || 0) >= 0 ? "green" : "red"}">
-                        净流入 ${(t.net || 0) > 0 ? "+" : ""}${t.net || 0}
+                        純流入 ${(t.net || 0) > 0 ? "+" : ""}${t.net || 0}
                     </span>
                 </div>
             </div>
@@ -377,26 +377,26 @@
             <div class="columns">
                 <div class="transfer-column">
                     <div class="column-title green">
-                        📥 转入玩家 (${data.in?.length || 0})
+                        📥 移転受入玩家 (${data.in?.length || 0})
                     </div>
                     <div class="player-list">
                         ${
                           data.in?.length
                             ? data.in.map((p) => playerCard(p, "in")).join("")
-                            : '<div class="empty">本月无转入玩家</div>'
+                            : '<div class="empty">本月无移転受入玩家</div>'
                         }
                     </div>
                 </div>
 
                 <div class="transfer-column">
                     <div class="column-title red">
-                        📤 转出玩家 (${data.out?.length || 0})
+                        📤 移転退出玩家 (${data.out?.length || 0})
                     </div>
                     <div class="player-list">
                         ${
                           data.out?.length
                             ? data.out.map((p) => playerCard(p, "out")).join("")
-                            : '<div class="empty">本月无转出玩家</div>'
+                            : '<div class="empty">本月无移転退出玩家</div>'
                         }
                     </div>
                 </div>
@@ -407,15 +407,15 @@
 
       async function loadData() {
         const content = document.getElementById("content");
-        content.innerHTML = '<div class="loading">正在加载...</div>';
+        content.innerHTML = '<div class="loading">読み込み中...</div>';
 
         try {
-          // 先获取当前月份，API 会同时返回可用月份列表
+          // まず当月のデータを取得します。APIは利用可能な月の一覧も返します。
           const response = await fetch(`${API}?season=${getCurrentMonth()}`);
-          if (!response.ok) throw new Error("API 请求失败");
+          if (!response.ok) throw new Error("APIリクエストに失敗しました");
 
           const current = await response.json();
-          if (!current.ok) throw new Error("API 返回异常");
+          if (!current.ok) throw new Error("APIから異常なレスポンスが返されました");
 
           const seasons = current.seasons || [];
           const selected = document.getElementById("monthSelect").value;
@@ -428,7 +428,7 @@
             months = seasons.slice(0, Number(selected));
           }
 
-          // 只显示最近的可用月份
+          // 利用可能な直近の月のみ表示します
           allMonths = months;
 
           const results = await Promise.all(
@@ -436,7 +436,7 @@
               if (s.id === current.season?.id) return current;
 
               const r = await fetch(`${API}?season=${s.id}`);
-              if (!r.ok) throw new Error(`${s.id} 请求失败`);
+              if (!r.ok) throw new Error(`${s.id} リクエストに失敗しました`);
               return await r.json();
             }),
           );
@@ -447,9 +447,9 @@
         } catch (e) {
           content.innerHTML = `
             <div class="error">
-                加载失败：${escapeHtml(e.message)}
+                読み込み失敗：${escapeHtml(e.message)}
                 <br><br>
-                请确认网络连接及 API 是否可访问。
+                ネットワーク接続およびAPIにアクセスできることを確認してください。
             </div>
         `;
         }
