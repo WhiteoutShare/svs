@@ -29,7 +29,6 @@
 
 * 🎁 <a href="https://wosrewards.com/giftcodes" target="_blank" rel="noopener noreferrer">All Gift Codes</a>
 * 🎁 <a href="https://wos-giftcode.centurygame.com/" target="_blank" rel="noopener noreferrer">Official Gift Center（公式）</a>
-* 📝 <a href="https://forms.gle/6sC5Z22fDnEyPhZv9" target="_blank" rel="noopener noreferrer">4471王国限定｜GiftCode自動配布用アンケート</a>
 
 ## 🔥 お楽しみ
 
