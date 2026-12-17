@@ -21,7 +21,7 @@
 * 🕒 <a href="https://jst-time-tool.dendentkg.workers.dev/" target="_blank" rel="noopener noreferrer">JST Time Tool</a>
 
 ## 夢幻追憶攻略
- <a href="https://wosunraveled.com/ja/events/dreamscape-memory" target="_blank" rel="noopener noreferrer">夢幻追憶攻略</a>
+* 🕒 <a href="https://wosunraveled.com/ja/events/dreamscape-memory" target="_blank" rel="noopener noreferrer">夢幻追憶攻略</a>
 
 ## 📚 ホワイトアウト・サバイバル攻略
 
